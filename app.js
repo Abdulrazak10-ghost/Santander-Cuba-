@@ -1,16 +1,337 @@
-const $=id=>document.getElementById(id), KEY="cubaSantanderDemo";let mode="login",recipient={},timer=null;
-const initial=()=>({name:"Cassandra Mckennie Mathos",email:"",password:"",transactions:[{id:"INH-DEMO-001",title:"Inheritance deposit",detail:"Simulated estate deposit",amount:25000,status:"COMPLETED · DEMO",credit:true},{id:"SWIFT-DEMO-001",title:"International SWIFT transfer",detail:"Previous simulated transfer",amount:-10000,status:"UNDER REVIEW · DEMO"}]});
-let data;try{data=JSON.parse(localStorage.getItem(KEY))||initial()}catch{data=initial()}
-const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
-function screen(id){["welcome","auth","dashboard","swift","profile"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
-function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2500)}
-function render(){ $("hello").textContent="Cassandra";$("history").innerHTML="";[...data.transactions].reverse().forEach(t=>{let row=document.createElement("div");row.className="review";row.innerHTML="";let a=document.createElement("b"),b=document.createElement("div"),c=document.createElement("small");a.textContent=t.title;b.textContent=(t.amount>0?"+":"−")+"$"+Math.abs(t.amount).toLocaleString("en-CA",{minimumFractionDigits:2})+" CAD";c.textContent=t.status+" · "+t.id;row.append(a,b,c);$("history").append(row)});$("profileEmail").textContent=data.email||"Demo customer"}
-function auth(m){mode=m;$("authTitle").textContent=m==="login"?"Log in to your account":"Create demo account";$("authTag").textContent=m==="login"?"WELCOME BACK":"DEMO REGISTRATION";$("authSubmit").textContent=m==="login"?"Log in":"Create account";$("switchText").firstChild.textContent=m==="login"?"New here? ":"Already registered? ";$("switchMode").textContent=m==="login"?"Create account":"Log in";$("name").value="Cassandra Mckennie Mathos";$("email").value=data.email||"";$("password").value="";screen("auth")}
-function step(n){["s1","s2","s3","loading","submitted"].forEach((id,i)=>$(id).classList.toggle("hide",i!==n-1));$("stepText").textContent=n<4?`STEP ${n} OF 3`:"STATUS";$("bar").style.width=n===1?"33%":n===2?"66%":"100%"}
-$("loginStart").onclick=()=>auth("login");$("signupStart").onclick=()=>auth("signup");$("switchMode").onclick=()=>auth(mode==="login"?"signup":"login");
-$("authForm").onsubmit=e=>{e.preventDefault();let email=$("email").value.trim(),pass=$("password").value;if(mode==="login"&&data.email&&(email!==data.email||pass!==data.password)){toast("Login details do not match this browser's demo account.");return}data.name="Cassandra Mckennie Mathos";data.email=email;data.password=pass;save();render();screen("dashboard")};
-document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>screen(b.dataset.back));document.querySelectorAll("[data-toast]").forEach(b=>b.onclick=()=>toast(b.dataset.toast));
-$("swiftOpen").onclick=()=>{screen("swift");step(1)};$("recipientForm").onsubmit=e=>{e.preventDefault();recipient={name:$("recipient").value,bank:$("bank").value,country:$("country").value,iban:$("iban").value,bic:$("bic").value,address:$("address").value,purpose:$("purpose").value};$("review").innerHTML="";Object.entries(recipient).forEach(([k,v])=>{let d=document.createElement("div"),a=document.createElement("span"),b=document.createElement("span");a.textContent=k.toUpperCase();b.textContent=v;d.append(a,b);$("review").append(d)});step(2)};
-$("edit").onclick=()=>step(1);$("toPin").onclick=()=>{let n=Number($("amount").value);if(!Number.isFinite(n)||n<=0||n>25000){toast("Enter an amount between $1 and $25,000.");return}step(3)};
-$("submit").onclick=()=>{if($("pin").value!=="1997"){$("pinError").textContent="Incorrect demo PIN.";return}$("pinError").textContent="";step(4);setTimeout(()=>{let amount=Number($("amount").value),ref="SWIFT-DEMO-"+Math.random().toString(36).slice(2,8).toUpperCase();data.transactions.push({id:ref,title:"International SWIFT transfer",detail:"To "+recipient.name+" · "+recipient.bank,amount:-amount,status:"UNDER REVIEW · DEMO"});save();render();$("submittedInfo").textContent="CAD $"+amount.toLocaleString("en-CA",{minimumFractionDigits:2})+" · "+ref;step(5);if(timer)clearTimeout(timer);timer=setTimeout(()=>{let tx=data.transactions.find(x=>x.id===ref);if(tx)tx.status="FAILED · DEMO";save();render();$("modal").classList.remove("hide")},30*60*1000)},1500)};
-$("home").onclick=()=>screen("dashboard");$("dismiss").onclick=()=>$("modal").classList.add("hide");$("profileOpen").onclick=$("profileNav").onclick=()=>screen("profile");$("logout").onclick=()=>screen("welcome");render();screen("welcome");
+const $ = id => document.getElementById(id);
+
+const KEY = "cubaSantanderDemo";
+
+const LOGIN_EMAIL = "cassiemckennie013@gmail.com";
+const LOGIN_PASSWORD = "Bigdaddy123!";
+const LOGIN_PIN = "1997";
+
+let mode = "login";
+let recipient = {};
+let timer = null;
+
+const initial = () => ({
+    name: "Cassandra Mckennie Mathos",
+    email: LOGIN_EMAIL,
+
+    transactions: [
+        {
+            id: "INH-001",
+            title: "Inheritance deposit",
+            detail: " estate deposit",
+            amount: 25000,
+            status: "COMPLETED ",
+            credit: true
+        },
+        {
+            id: "SWIFT-001",
+            title: "International SWIFT transfer",
+            detail: "Previous  transfer",
+            amount: -10000,
+            status: "UNDER REVIEW ·"
+        }
+    ]
+});
+
+let data;
+
+try {
+    data = JSON.parse(localStorage.getItem(KEY)) || initial();
+} catch {
+    data = initial();
+}
+
+const save = () => {
+    localStorage.setItem(KEY, JSON.stringify(data));
+};
+
+function screen(id) {
+    ["welcome", "auth", "dashboard", "swift", "profile"]
+        .forEach(x => {
+            $(x).classList.toggle("hide", x !== id);
+        });
+}
+
+function toast(message) {
+    $("toast").textContent = message;
+    $("toast").classList.add("show");
+
+    setTimeout(() => {
+        $("toast").classList.remove("show");
+    }, 2500);
+}
+
+function render() {
+    $("hello").textContent = "Cassandra";
+
+    $("history").innerHTML = "";
+
+    [...data.transactions].reverse().forEach(transaction => {
+        const row = document.createElement("div");
+        row.className = "review";
+
+        const title = document.createElement("b");
+        const amount = document.createElement("div");
+        const details = document.createElement("small");
+
+        title.textContent = transaction.title;
+
+        amount.textContent =
+            (transaction.amount > 0 ? "+" : "−") +
+            "$" +
+            Math.abs(transaction.amount).toLocaleString(
+                "en-CA",
+                { minimumFractionDigits: 2 }
+            ) +
+            " CAD";
+
+        details.textContent =
+            transaction.status + " · " + transaction.id;
+
+        row.append(title, amount, details);
+
+        $("history").append(row);
+    });
+
+    $("profileEmail").textContent = data.email;
+}
+
+function auth(selectedMode) {
+    mode = selectedMode;
+
+    $("authTitle").textContent =
+        selectedMode === "login"
+            ? "Log in to your account"
+            : "Create account";
+
+    $("authTag").textContent =
+        selectedMode === "login"
+            ? "WELCOME BACK"
+            : "ACCOUNT REGISTRATION";
+
+    $("authSubmit").textContent =
+        selectedMode === "login"
+            ? "Log in"
+            : "Create account";
+
+    $("switchText").firstChild.textContent =
+        selectedMode === "login"
+            ? "New here? "
+            : "Already registered? ";
+
+    $("switchMode").textContent =
+        selectedMode === "login"
+            ? "Create account"
+            : "Log in";
+
+    $("name").value = "Cassandra Mckennie Mathos";
+    $("email").value = "";
+    $("password").value = "";
+
+    screen("auth");
+}
+
+function step(number) {
+    ["s1", "s2", "s3", "loading", "submitted"]
+        .forEach((id, index) => {
+            $(id).classList.toggle("hide", index !== number - 1);
+        });
+
+    $("stepText").textContent =
+        number < 4 ? `STEP ${number} OF 3` : "STATUS";
+
+    $("bar").style.width =
+        number === 1 ? "33%" :
+        number === 2 ? "66%" : "100%";
+}
+
+// Authentication navigation
+
+$("loginStart").onclick = () => auth("login");
+
+$("signupStart").onclick = () => auth("signup");
+
+$("switchMode").onclick = () => {
+    auth(mode === "login" ? "signup" : "login");
+};
+
+$("authForm").onsubmit = event => {
+    event.preventDefault();
+
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    if (
+        mode !== "login" ||
+        email !== LOGIN_EMAIL ||
+        password !== LOGIN_PASSWORD
+    ) {
+        toast("Invalid account credentials.");
+        return;
+    }
+
+    data.name = "Cassandra Mckennie Mathos";
+    data.email = email;
+
+    save();
+    render();
+
+    screen("dashboard");
+};
+
+// General navigation
+
+document.querySelectorAll("[data-back]").forEach(button => {
+    button.onclick = () => screen(button.dataset.back);
+});
+
+document.querySelectorAll("[data-toast]").forEach(button => {
+    button.onclick = () => toast(button.dataset.toast);
+});
+
+// SWIFT transfer
+
+$("swiftOpen").onclick = () => {
+    screen("swift");
+    step(1);
+};
+
+$("recipientForm").onsubmit = event => {
+    event.preventDefault();
+
+    recipient = {
+        name: $("recipient").value,
+        bank: $("bank").value,
+        country: $("country").value,
+        iban: $("iban").value,
+        bic: $("bic").value,
+        address: $("address").value,
+        purpose: $("purpose").value
+    };
+
+    $("review").innerHTML = "";
+
+    Object.entries(recipient).forEach(([key, value]) => {
+        const row = document.createElement("div");
+        const label = document.createElement("span");
+        const content = document.createElement("span");
+
+        label.textContent = key.toUpperCase();
+        content.textContent = value;
+
+        row.append(label, content);
+
+        $("review").append(row);
+    });
+
+    step(2);
+};
+
+// Edit recipient
+
+$("edit").onclick = () => step(1);
+
+// Amount confirmation
+
+$("toPin").onclick = () => {
+    const amount = Number($("amount").value);
+
+    if (
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        amount > 25000
+    ) {
+        toast("Enter an amount between $1 and $25,000.");
+        return;
+    }
+
+    step(3);
+};
+
+// PIN confirmation and submission
+
+$("submit").onclick = () => {
+
+    if ($("pin").value !== LOGIN_PIN) {
+        $("pinError").textContent = "Incorrect PIN.";
+        return;
+    }
+
+    $("pinError").textContent = "";
+
+    step(4);
+
+    setTimeout(() => {
+
+        const amount = Number($("amount").value);
+
+        const reference =
+            "SWIFT-" +
+            Math.random().toString(36).slice(2, 8).toUpperCase();
+
+        const transaction = {
+            id: reference,
+            title: "International SWIFT transfer",
+            detail: "To " + recipient.name + " · " + recipient.bank,
+            amount: -amount,
+            status: "UNDER REVIEW · "
+        };
+
+        data.transactions.push(transaction);
+
+        save();
+        render();
+
+        $("submittedInfo").textContent =
+            "CAD $" +
+            amount.toLocaleString("en-CA", {
+                minimumFractionDigits: 2
+            }) +
+            " · " +
+            reference;
+
+        step(5);
+
+        if (timer) clearTimeout(timer);
+
+        timer = setTimeout(() => {
+
+            const currentTransaction =
+                data.transactions.find(item => item.id === reference);
+
+            if (currentTransaction) {
+                currentTransaction.status = "FAILED · ";
+            }
+
+            save();
+            render();
+
+            $("modal").classList.remove("hide");
+
+        }, 30 * 60 * 1000);
+
+    }, 1500);
+};
+
+// Dashboard and profile navigation
+
+$("home").onclick = () => screen("dashboard");
+
+$("dismiss").onclick = () => {
+    $("modal").classList.add("hide");
+};
+
+$("profileOpen").onclick = () => screen("profile");
+
+$("profileNav").onclick = () => screen("profile");
+
+// Logout
+
+$("logout").onclick = () => {
+    screen("welcome");
+};
+
+// Initial application state
+
+render();
+screen("welcome");
