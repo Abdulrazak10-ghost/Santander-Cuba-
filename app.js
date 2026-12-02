@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 
 const KEY = "cubaSantanderDemo";
 
-const LOGIN_EMAIL = "cassiemckennie013@gmail";
+const LOGIN_EMAIL = "cassiemckennie013@gmail.com";
 const LOGIN_PASSWORD = "Bigdaddy123!";
 const LOGIN_PIN = "1997";
 
