@@ -19,7 +19,7 @@ const initial = () => ({
         {
             id: "INH-001",
             title: "Inheritance deposit",
-            detail: "Deposited From Fathers Estate,
+            detail: "Deposited From Fathers Estate",
             amount: 25000,
             status: "COMPLETED ",
             credit: true,
