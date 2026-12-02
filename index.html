@@ -1,9 +1,539 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Santander Cuba — UI Concept</title><link rel="stylesheet" href="styles.css"></head><body>
-<div class="banner">PAYMENT ARE STRICTLY SECURED. DO NOT SHARE PIN ONLINE</div><main class="app">
-<section id="welcome" class="screen"><div class="brand"><b>S</b> SANTANDER <small>CUBA · BANK</small></div><div class="hero"><p class="tag">DIGITAL BANKING CONCEPT</p><h1>Banking, made <em>personal.</em></h1><p>A single-customer interactive banking UI prototype.</p><button id="loginStart" class="primary">Log in</button><button id="signupStart" class="secondary">Create demo account</button></div><small>Customer: Cassandra Mckennie Mathos</small></section>
-<section id="auth" class="screen hide"><button class="back" data-back="welcome">← Back</button><div class="auth"><div class="brand"><b>S</b> SANTANDER <small>CUBA · CONCEPT</small></div><p class="tag" id="authTag">WELCOME BACK</p><h2 id="authTitle">Log in</h2><form id="authForm"><label>Full name</label><input id="name" value="Cassandra Mckennie Mathos" required><label>Email</label><input id="email" type="email" placeholder="name@example.com" required><label>Password</label><input id="password" type="password" minlength="4" required><button class="primary wide" id="authSubmit">Continue</button></form><p class="switch" id="switchText">New here? <button id="switchMode" type="button">Create account</button></p><small>Demo credentials are stored only in this browser.</small></div></section>
-<section id="dashboard" class="screen hide"><header><div class="brand"><b>S</b> SANTANDER <small>CUBA · CONCEPT</small></div><button class="avatar" id="profileOpen">CM</button></header><p class="muted">Good day,</p><h2 id="hello">Cassandra</h2><article class="balance"><small>AVAILABLE BALANCE · SIMULATED</small><h1>$25,000.00 <small>CAD</small></h1><span>Personal account · •••• 1652</span></article><div class="heading"><h3>Quick actions</h3><small>Your services</small></div><div class="grid"><button data-toast="Bill payments ">▤<small>Pay bills</small></button><button data-toast="Transfers are  connected to a bank.">⇄<small>Transfer</small></button><button data-toast="Top-up .">▣<small>Top up</small></button><button data-toast="Card controls are  connected to a real card.">▱<small>Cards</small></button><button data-toast="Statements are unavailable .">▧<small>Statements</small></button><button data-toast="Support is  connected.">?<small>Help</small></button></div><button id="swiftOpen" class="swift"><b>↗</b><span>International SWIFT<small>Make an international transfer</small></span>›</button><div class="heading"><h3>Recent activity</h3><small> history</small></div><div id="history"></div><footer><button class="active">⌂<small>Home</small></button><button data-toast=" section.">⇄<small>Payments</small></button><button data-toast=" section.">▱<small>Cards</small></button><button id="profileNav">◉<small>Profile</small></button></footer></section>
-<section id="swift" class="screen hide"><button class="back" data-back="dashboard">← Dashboard</button><div class="stephead"><h2>International SWIFT</h2><small id="stepText">STEP 1 OF 3</small></div><div class="bar"><i id="bar"></i></div><div id="s1"><p class="tag">RECIPIENT DETAILS</p><h2>Who are you sending to?</h2><form id="recipientForm"><label>Recipient full name</label><input id="recipient" required><label>Receiving bank</label><input id="bank" required><label>Bank country</label><input id="country" required><label>Account number / IBAN</label><input id="iban" required><label>SWIFT / BIC</label><input id="bic" required><label>Recipient address</label><input id="address" required><label>Payment description</label><input id="purpose" value="Inheritance transfer" required><button class="primary wide">Review recipient</button></form></div><div id="s2" class="hide"><p class="tag">CONFIRM DETAILS</p><h2>Review recipient</h2><div id="review" class="review"></div><label>Transfer amount (CAD)</label><input id="amount" type="number" min="1" max="25000" step=".01" placeholder="0.00"><p class="muted">Payment</p><button id="toPin" class="primary wide">Continue</button><button id="edit" class="secondary wide">Edit details</button></div><div id="s3" class="hide"><p class="tag">SECURITY CHECK</p><h2>Enter  PIN</h2><label>PIN</label><input id="pin" type="password" maxlength="4" inputmode="numeric"><p id="pinError" class="error"></p><button id="submit" class="primary wide">Continue</button></div><div id="loading" class="hide center"><div class="spinner"></div><h2>Submitting  transfer</h2><p class="muted">Please wait…</p></div><div id="submitted" class="hide center"><div class="check">✓</div><p class="tag"> SUBMISSION</p><h2>Transfer submitted</h2><p class="muted">The  transfer is under review.  bank has been contacted and  payment is been reviewed.</p><div class="review" id="submittedInfo"></div><button id="home" class="primary wide">Return to dashboard</button></div><p class="disclaimer">PAYME UNDER REVIEW· SWIFT connection, account, funds or payment processing.</p></section>
-<section id="profile" class="screen hide"><button class="back" data-back="dashboard">← Dashboard</button><div class="profile"><div class="avatar big">CM</div><h2>Cassandra Mckennie Mathos</h2><p id="profileEmail" class="muted"></p><span class="pill">Prototype profile</span></div><button id="logout" class="secondary wide">Log out</button></section>
-<div id="toast" class="toast" role="status"></div><div id="modal" class="modal hide" role="dialog" aria-modal="true"><div class="modalbox"><div class="alert">!</div><p class="tag"> NOTIFICATION</p><h2>Transaction failed</h2><p>The transfer could not be completed. Additional probate documentation may be required. Please contact the estate administrator and verify any requirements through official channels. </p><button id="dismiss" class="primary wide">Understood</button></div></div>
-</main><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+
+    <title>Santander Cuba </title>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<div class="banner">
+    OFFICIAL BANKING SERVICES · SECURED TRANSACTIONS
+</div>
+
+<main class="app">
+
+    <!-- WELCOME SCREEN -->
+    <section id="welcome" class="screen">
+
+        <div class="brand">
+            <b>S</b> SANTANDER
+            <small>CUBA </small>
+        </div>
+
+        <div class="hero">
+
+            <p class="tag">DIGITAL BANKING </p>
+
+            <h1>
+                Banking, made <em>personal.</em>
+            </h1>
+
+            <p>
+                A single-customer interactive banking system.
+            </p>
+
+            <button id="loginStart" class="primary">
+                Log in
+            </button>
+
+            <button id="signupStart" class="secondary">
+                Create account
+            </button>
+
+        </div>
+
+        <small>Keep Banking with us.</small>
+
+    </section>
+
+
+    <!-- AUTHENTICATION -->
+    <section id="auth" class="screen hide">
+
+        <button class="back" data-back="welcome">
+            ← Back
+        </button>
+
+        <div class="auth">
+
+            <div class="brand">
+                <b>S</b> SANTANDER
+                <small>CUBA · CONCEPT</small>
+            </div>
+
+            <p class="tag" id="authTag">WELCOME BACK</p>
+
+            <h2 id="authTitle">Log in to your account</h2>
+
+            <form id="authForm">
+
+                <label for="name">Full name</label>
+                <input
+                    id="name"
+                    value="Cassandra Mckennie Mathos"
+                    required
+                >
+
+                <label for="email">Email address</label>
+                <input
+                    id="email"
+                    type="email"
+                    placeholder="name@example.com"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    id="password"
+                    type="password"
+                    minlength="4"
+                    required
+                >
+
+                <button
+                    class="primary wide"
+                    id="authSubmit"
+                    type="submit"
+                >
+                    Log in
+                </button>
+
+            </form>
+
+            <p class="switch" id="switchText">
+                New here?
+                <button id="switchMode" type="button">
+                    Create account
+                </button>
+            </p>
+
+            <small>
+                Full bamkinh services will be available soon.
+            </small>
+
+        </div>
+
+    </section>
+
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="screen hide">
+
+        <header>
+
+            <div class="brand">
+                <b>S</b> SANTANDER
+                <small>CUBA · CONCEPT</small>
+            </div>
+
+            <button class="avatar" id="profileOpen">
+                CM
+            </button>
+
+        </header>
+
+
+        <p class="muted">Good day,</p>
+
+        <h2 id="hello">Cassandra</h2>
+
+
+        <!-- ACCOUNT BALANCE -->
+        <article class="balance">
+
+            <small>AVAILABLE BALANCE </small>
+
+            <h1 id="balance">
+                $25,000.00 <small>CAD</small>
+            </h1>
+
+            <span>
+                Personal account · •••• 1652
+            </span>
+
+        </article>
+
+
+        <!-- QUICK ACTIONS -->
+        <div class="heading">
+
+            <h3>Quick actions</h3>
+
+            <small>Your services</small>
+
+        </div>
+
+
+        <div class="grid">
+
+            <button data-toast="Bill payment feature is unavailable.">
+                ▤
+                <small>Pay bills</small>
+            </button>
+
+            <button data-toast="Transfer services are Active.">
+                ⇄
+                <small>Transfer</small>
+            </button>
+
+            <button data-toast="Top-up feature is unavailable.">
+                ▣
+                <small>Top up</small>
+            </button>
+
+            <button data-toast="Card controls are unavailable.">
+                ▱
+                <small>Cards</small>
+            </button>
+
+            <button data-toast="Statements are unavailable.">
+                ▧
+                <small>Statements</small>
+            </button>
+
+            <button data-toast="Support feature is unavailable.">
+                ?
+                <small>Help</small>
+            </button>
+
+        </div>
+
+
+        <!-- SWIFT -->
+        <button id="swiftOpen" class="swift">
+
+            <b>↗</b>
+
+            <span>
+                International SWIFT
+                <small>Explore a  international transfer</small>
+            </span>
+
+            ›
+
+        </button>
+
+
+        <!-- TRANSACTION HISTORY -->
+        <div class="heading">
+
+            <h3>Recent activity</h3>
+
+            <small>Transaction history</small>
+
+        </div>
+
+        <div id="history"></div>
+
+
+        <p class="disclaimer">
+            All balances, account details and transactions displayed here
+            are provided by bank services.
+        </p>
+
+
+        <!-- BOTTOM NAVIGATION -->
+        <footer>
+
+            <button class="active">
+                ⌂
+                <small>Home</small>
+            </button>
+
+            <button data-toast="Payment services are unavailable.">
+                ⇄
+                <small>Payments</small>
+            </button>
+
+            <button data-toast="Card services are unavailable.">
+                ▱
+                <small>Cards</small>
+            </button>
+
+            <button id="profileNav">
+                ◉
+                <small>Profile</small>
+            </button>
+
+        </footer>
+
+    </section>
+
+
+    <!-- SWIFT TRANSFER -->
+    <section id="swift" class="screen hide">
+
+        <button class="back" data-back="dashboard">
+            ← Dashboard
+        </button>
+
+
+        <div class="stephead">
+
+            <h2>International SWIFT</h2>
+
+            <small id="stepText">STEP 1 OF 3</small>
+
+        </div>
+
+
+        <div class="bar">
+            <i id="bar"></i>
+        </div>
+
+
+        <!-- STEP 1: RECIPIENT DETAILS -->
+        <div id="s1">
+
+            <p class="tag">RECIPIENT DETAILS</p>
+
+            <h2>Who are you sending to?</h2>
+
+            <form id="recipientForm">
+
+                <label for="recipient">Recipient full name</label>
+                <input id="recipient" required>
+
+                <label for="bank">Receiving bank</label>
+                <input id="bank" required>
+
+                <label for="country">Bank country</label>
+                <input id="country" required>
+
+                <label for="iban">Account number / IBAN</label>
+                <input id="iban" required>
+
+                <label for="bic">SWIFT / BIC</label>
+                <input id="bic" required>
+
+                <label for="address">Recipient address</label>
+                <input id="address" required>
+
+                <label for="purpose">Payment description</label>
+                <input
+                    id="purpose"
+                    value="Inheritance transfer"
+                    required
+                >
+
+                <button class="primary wide" type="submit">
+                    Review recipient
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- STEP 2: REVIEW -->
+        <div id="s2" class="hide">
+
+            <p class="tag">CONFIRM DETAILS</p>
+
+            <h2>Review recipient</h2>
+
+            <div id="review" class="review"></div>
+
+            <label for="amount">Transfer amount (CAD)</label>
+
+            <input
+                id="amount"
+                type="number"
+                min="1"
+                max="25000"
+                step="0.01"
+                placeholder="0.00"
+            >
+
+            <p class="muted">
+                This is a secured transaction.
+            </p>
+
+            <button id="toPin" class="primary wide">
+                Continue
+            </button>
+
+            <button id="edit" class="secondary wide">
+                Edit details
+            </button>
+
+        </div>
+
+
+        <!-- STEP 3: SECURITY -->
+        <div id="s3" class="hide">
+
+            <p class="tag">SECURITY CHECK</p>
+
+            <h2>Enter PIN</h2>
+
+            <label for="pin">Transaction PIN</label>
+
+            <input
+                id="pin"
+                type="password"
+                maxlength="4"
+                inputmode="numeric"
+                autocomplete="off"
+            >
+
+            <p id="pinError" class="error"></p>
+
+            <button id="submit" class="primary wide">
+                Confirm  transaction
+            </button>
+
+        </div>
+
+
+        <!-- LOADING -->
+        <div id="loading" class="hide center">
+
+            <div class="spinner"></div>
+
+            <h2>Processing simulation</h2>
+
+            <p class="muted">
+                Please wait…
+            </p>
+
+        </div>
+
+
+        <!-- SUBMITTED -->
+        <div id="submitted" class="hide center">
+
+            <div class="check">✓</div>
+
+            <p class="tag"> SUBMISSION</p>
+
+            <h2>Transaction submitted</h2>
+
+            <p class="muted">
+                This transaction has been recorded.
+                 bank has been contacted and no money has been transferred yet.
+            </p>
+
+            <div class="review" id="submittedInfo"></div>
+
+            <button id="home" class="primary wide">
+                Return to dashboard
+            </button>
+
+        </div>
+
+
+        <p class="disclaimer">
+            Official Banking interface . SWIFT connection, account,
+            funds and payment processing is provided.
+        </p>
+
+    </section>
+
+
+    <!-- PROFILE -->
+    <section id="profile" class="screen hide">
+
+        <button class="back" data-back="dashboard">
+            ← Dashboard
+        </button>
+
+        <div class="profile">
+
+            <div class="avatar big">CM</div>
+
+            <h2>Cassandra Mckennie Mathos</h2>
+
+            <p id="profileEmail" class="muted"></p>
+
+            <span class="pill">
+                Active profile
+            </span>
+
+        </div>
+
+        <button id="logout" class="secondary wide">
+            Log out
+        </button>
+
+    </section>
+
+
+    <!-- TRANSACTION DETAILS MODAL -->
+    <div
+        id="transactionModal"
+        class="modal hide"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="transactionTitle"
+    >
+
+        <div class="modalbox">
+
+            <p class="tag">TRANSACTION DETAILS</p>
+
+            <h2 id="transactionTitle">
+                Transaction Details
+            </h2>
+
+            <div id="transactionDetails"></div>
+
+            <button
+                id="closeTransaction"
+                class="primary wide"
+                type="button"
+            >
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- FAILURE NOTIFICATION -->
+    <div
+        id="modal"
+        class="modal hide"
+        role="dialog"
+        aria-modal="true"
+    >
+
+        <div class="modalbox">
+
+            <div class="alert">!</div>
+
+            <p class="tag">NOTIFICATION</p>
+
+            <h2> transaction failed</h2>
+
+            <p>
+                This  transaction could not be completed.
+                Its deducted  balance has been restored.Additional probate documentation
+                may be required.
+            </p>
+
+            <button id="dismiss" class="primary wide">
+                Understood
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- TOAST -->
+    <div id="toast" class="toast" role="status"></div>
+
+</main>
+
+<script src="app.js"></script>
+
+</body>
+</html>
